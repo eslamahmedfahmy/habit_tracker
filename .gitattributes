@@ -1,0 +1,4 @@
+# Keep GitHub language stats on Dart (generated Drift web worker and wasm are not source)
+web/drift_worker.js linguist-vendored
+web/sqlite3.wasm linguist-vendored
+web/** linguist-vendored
