@@ -10,6 +10,9 @@ import 'package:habit_tracker/notifications.dart';
 
 class _FakeReminders extends NoopReminders {
   final scheduled = <int, int>{};
+  bool granted = true;
+  @override
+  Future<bool> requestPermission() async => granted;
   @override
   Future<void> schedule(int id, String title, int minutes) async =>
       scheduled[id] = minutes;
@@ -29,7 +32,12 @@ void main() {
   );
 
   setUp(() {
-    db = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    db = AppDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
     reminders = _FakeReminders();
   });
   tearDown(() async {
@@ -92,6 +100,31 @@ void main() {
     await tester.tap(find.byKey(const Key('habit-save')));
     await settle(tester);
     expect(reminders.scheduled.values.single, 9 * 60);
+    expect(find.textContaining('notifications are off'), findsNothing);
+  });
+
+  testWidgets('denied notification permission shows a snackbar', (
+    tester,
+  ) async {
+    addTearDown(() => unmount(tester));
+    reminders.granted = false;
+    await db.addHabit(
+      HabitsCompanion.insert(name: 'Read', colorValue: 0xFF3F51B5),
+    );
+    await tester.pumpWidget(app());
+    await settle(tester);
+    await tester.tap(find.text('Habits'));
+    await settle(tester);
+    await tester.tap(find.text('Read'));
+    await settle(tester);
+    await tester.tap(find.text('Set'));
+    await settle(tester);
+    await tester.tap(find.text('OK'));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('habit-save')));
+    await settle(tester);
+    expect(find.textContaining('notifications are off'), findsOneWidget);
+    expect(reminders.scheduled.values.single, 9 * 60);
   });
 }
 
@@ -99,7 +132,9 @@ void main() {
 /// frames instead of using pumpAndSettle.
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
     await tester.pump(const Duration(milliseconds: 400));
   }
 }
