@@ -1,5 +1,7 @@
 # Habitly
 
+[![Flutter CI](https://github.com/eslamahmedfahmy/habit_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/eslamahmedfahmy/habit_tracker/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A small habit tracker built with Flutter. Add daily habits, check them off, keep your streaks, and see how the week went. Everything is stored on the device, so it works offline.
 
 | Today | Checked off | Past day |
@@ -50,11 +52,11 @@ The seed only runs when the database is empty.
 flutter test
 ```
 
-15 tests:
+16 tests:
 
 - `test/stats_test.dart`: current streak, best streak, completion rate (including month boundaries and habits created mid-week).
 - `test/database_test.dart`: in-memory Drift database: toggling completions, cascade delete, reminder round trip.
-- `test/widget_test.dart`: empty state, adding a habit and checking it off, empty-name validation, and that setting a reminder schedules it (with a fake reminder service).
+- `test/widget_test.dart`: empty state, adding a habit and checking it off, empty-name validation, that setting a reminder schedules it, and that a denied notification permission shows a snackbar (both with a fake reminder service).
 
 ## Structure
 
@@ -70,13 +72,20 @@ lib/
   ui/                     Today, Habits, Stats screens and the habit form
 test/
 docs/screenshots/
+.github/workflows/ci.yml   analyze, test, web build
+LICENSE                    MIT
 ```
 
 ## What was and was not tested
 
 - Tested: unit, database and widget tests (above); `flutter analyze` is clean; the web build was run in Chrome and used by hand-scripted clicks (check off, switch day, tabs, form validation, reload keeps data).
-- Not tested: running on a real Android or iOS device or emulator. That includes **reminder notifications**: the scheduling code is written and unit-tested against a fake, but no notification was actually delivered. Android 13+ asks for notification permission and exact-alarm behavior was not verified; reminders use inexact scheduling.
+- Not tested: running on a real Android or iOS device or emulator. That includes **reminder notifications**: the scheduling code is written and unit-tested against a fake, but no notification was actually delivered.
+- Android setup was added following the `flutter_local_notifications` docs: core library desugaring, the notification and boot receivers, and the `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` permissions (so reminders should come back after a reboot). The Android build itself has **not been run** (no Android SDK was available), so `flutter build apk` is unverified.
+- If the user denies the notification permission, the habit is still saved and a snackbar says reminders will not show.
+- Reminders use inexact scheduling, so they can fire a few minutes late. Exact-alarm behavior was not verified.
 - Reminders do nothing on web.
-- Reminders are not rescheduled after a device reboot on Android unless the plugin's boot receiver is added to the manifest.
-- The Android build was not attempted. flutter_local_notifications usually needs extra Android setup (manifest permissions, core library desugaring) that has not been done or checked.
 - Habits are daily only (no weekly schedules), and there is no cloud sync or export.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

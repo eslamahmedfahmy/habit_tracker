@@ -70,6 +70,7 @@ class _HabitFormState extends State<HabitForm> {
     final ref = widget.parentRef;
     final db = ref.read(databaseProvider);
     final reminders = ref.read(remindersProvider);
+    final messenger = ScaffoldMessenger.of(context);
     int id;
     if (widget.habit == null) {
       id = await db.addHabit(
@@ -92,8 +93,17 @@ class _HabitFormState extends State<HabitForm> {
       );
     }
     if (_reminder != null) {
-      await reminders.requestPermission();
+      final granted = await reminders.requestPermission();
       await reminders.schedule(id, name, _reminder!);
+      if (!granted) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Habit saved, but notifications are off, so the reminder will not show. Turn them on in system settings.',
+            ),
+          ),
+        );
+      }
     } else {
       await reminders.cancel(id);
     }
