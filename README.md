@@ -72,7 +72,7 @@ lib/
   ui/                     Today, Habits, Stats screens and the habit form
 test/
 docs/screenshots/
-.github/workflows/ci.yml   analyze, test, web build
+.github/workflows/ci.yml   analyze, test, web build, debug APK
 LICENSE                    MIT
 ```
 
@@ -80,7 +80,7 @@ LICENSE                    MIT
 
 - Tested: unit, database and widget tests (above); `flutter analyze` is clean; the web build was run in Chrome and used by hand-scripted clicks (check off, switch day, tabs, form validation, reload keeps data).
 - Not tested: running on a real Android or iOS device or emulator. That includes **reminder notifications**: the scheduling code is written and unit-tested against a fake, but no notification was actually delivered.
-- Android setup was added following the `flutter_local_notifications` docs: core library desugaring, the notification and boot receivers, and the `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` permissions (so reminders should come back after a reboot). The Android build itself has **not been run** (no Android SDK was available), so `flutter build apk` is unverified.
+- Android setup was added following the `flutter_local_notifications` docs: core library desugaring, the notification and boot receivers, and the `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` permissions (so reminders should come back after a reboot). CI builds a debug APK (`flutter build apk --debug`) on every push, and it compiles against Android SDK 37, which the notifications plugin requires. A successful build does not mean reminders were tested on a device.
 - If the user denies the notification permission, the habit is still saved and a snackbar says reminders will not show.
 - Reminders use inexact scheduling, so they can fire a few minutes late. Exact-alarm behavior was not verified.
 - Reminders do nothing on web.
