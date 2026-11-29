@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "dev.eslam.habit_tracker"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
