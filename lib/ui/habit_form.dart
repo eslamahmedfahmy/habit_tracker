@@ -79,6 +79,7 @@ class _HabitFormState extends State<HabitForm> {
           emoji: Value(_emoji),
           colorValue: _color,
           reminderMinutes: Value(_reminder),
+          createdAt: Value(ref.read(nowProvider)),
         ),
       );
     } else {

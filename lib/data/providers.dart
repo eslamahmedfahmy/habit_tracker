@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../notifications.dart';
@@ -31,7 +33,7 @@ final doneByHabitProvider = Provider<Map<int, Set<String>>>((ref) {
 /// The day shown on the Today screen. Defaults to today.
 class SelectedDay extends Notifier<DateTime> {
   @override
-  DateTime build() => dateOnly(DateTime.now());
+  DateTime build() => dateOnly(ref.read(nowProvider));
   void select(DateTime d) => state = dateOnly(d);
 }
 
@@ -39,7 +41,16 @@ final selectedDayProvider = NotifierProvider<SelectedDay, DateTime>(
   SelectedDay.new,
 );
 
-/// Clock, overridable in tests.
-final nowProvider = Provider<DateTime>((ref) => DateTime.now());
+/// Clock, overridable in tests. In the app it refreshes itself at midnight,
+/// so "today" rolls over even when the app stays open overnight.
+final nowProvider = Provider<DateTime>((ref) {
+  final now = DateTime.now();
+  final timer = Timer(
+    DateTime(now.year, now.month, now.day + 1).difference(now),
+    ref.invalidateSelf,
+  );
+  ref.onDispose(timer.cancel);
+  return now;
+});
 
 final remindersProvider = Provider<Reminders>((ref) => NoopReminders());

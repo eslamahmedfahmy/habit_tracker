@@ -52,11 +52,11 @@ The seed only runs when the database is empty.
 flutter test
 ```
 
-16 tests:
+17 tests:
 
 - `test/stats_test.dart`: current streak, best streak, completion rate (including month boundaries and habits created mid-week).
 - `test/database_test.dart`: in-memory Drift database: toggling completions, cascade delete, reminder round trip.
-- `test/widget_test.dart`: empty state, adding a habit and checking it off, empty-name validation, that setting a reminder schedules it, and that a denied notification permission shows a snackbar (both with a fake reminder service).
+- `test/widget_test.dart`: empty state, adding a habit and checking it off, empty-name validation, that the selected day follows the app clock, that setting a reminder schedules it, and that a denied notification permission shows a snackbar (both with a fake reminder service).
 
 ## Structure
 
