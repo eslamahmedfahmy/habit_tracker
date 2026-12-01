@@ -68,6 +68,23 @@ void main() {
     expect(find.text('1 day streak'), findsOneWidget);
   });
 
+  testWidgets('selected day follows the app clock, not the device clock',
+      (tester) async {
+    addTearDown(() => unmount(tester));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          remindersProvider.overrideWithValue(reminders),
+          nowProvider.overrideWithValue(DateTime(2031, 3, 4, 10)),
+        ],
+        child: const HabitApp(),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('March 4, 2031'), findsOneWidget);
+  });
+
   testWidgets('empty name is rejected', (tester) async {
     addTearDown(() => unmount(tester));
     await tester.pumpWidget(app());
