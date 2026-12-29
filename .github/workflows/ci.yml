@@ -23,3 +23,8 @@ jobs:
           java-version: '17'
       - run: flutter build web --release
       - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habitly-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
