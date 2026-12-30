@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../data/providers.dart';
 import '../data/stats.dart';
+import '../theme.dart';
 
 class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});
@@ -61,8 +62,6 @@ class StatsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 20),
         Card(
-          elevation: 0,
-          color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -100,14 +99,18 @@ class StatsScreen extends ConsumerWidget {
                                     ? 4
                                     : 4 + 90 * counts[i] / habits.length,
                                 decoration: BoxDecoration(
-                                  color: Colors.indigo,
+                                  color: Theme.of(context).colorScheme.primary,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 DateFormat('E').format(days[i]).substring(0, 1),
-                                style: const TextStyle(color: Colors.black54),
+                                style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),
@@ -158,13 +161,13 @@ class _StatCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardSurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.indigo),
+          Icon(icon, color: Theme.of(context).colorScheme.primary),
           const SizedBox(height: 8),
           Text(
             value,
@@ -172,7 +175,10 @@ class _StatCard extends StatelessWidget {
           ),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

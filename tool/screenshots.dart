@@ -74,9 +74,7 @@ void main() {
         batteryOptimizationsIgnored: false,
       );
 
-    await tester.pumpWidget(
-      testApp(db: db, reminders: reminders, now: today),
-    );
+    await tester.pumpWidget(testApp(db: db, reminders: reminders, now: today));
     await settle(tester);
     await expectLater(
       find.byType(MaterialApp),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'habits_screen.dart';
+import 'settings_screen.dart';
 import 'stats_screen.dart';
 import 'today_screen.dart';
 
@@ -12,7 +13,12 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
-  static const _pages = [TodayScreen(), HabitsScreen(), StatsScreen()];
+  static const _pages = [
+    TodayScreen(),
+    HabitsScreen(),
+    StatsScreen(),
+    SettingsScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +42,11 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.bar_chart_outlined),
             selectedIcon: Icon(Icons.bar_chart),
             label: 'Stats',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: 'Settings',
           ),
         ],
       ),

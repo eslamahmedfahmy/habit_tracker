@@ -169,7 +169,7 @@ class _HabitFormState extends State<HabitForm> {
                         border: Border.all(
                           width: 3,
                           color: _color == c.toARGB32()
-                              ? Colors.black87
+                              ? Theme.of(context).colorScheme.onSurface
                               : Colors.transparent,
                         ),
                       ),

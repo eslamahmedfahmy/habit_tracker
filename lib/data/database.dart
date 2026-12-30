@@ -22,7 +22,16 @@ class Completions extends Table {
   Set<Column> get primaryKey => {habitId, day};
 }
 
-@DriftDatabase(tables: [Habits, Completions])
+/// Small key/value store for app preferences that are not about a habit.
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [Habits, Completions, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(
@@ -37,14 +46,26 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      // v2 added the settings table; habits and completions are untouched.
+      if (from < 2) await m.createTable(settings);
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<String?> setting(String key) => (select(
+    settings,
+  )..where((s) => s.key.equals(key))).map((s) => s.value).getSingleOrNull();
+
+  Future<void> setSetting(String key, String value) => into(settings)
+      .insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
 
   Stream<List<Habit>> watchHabits() =>
       (select(habits)..orderBy([(h) => OrderingTerm.asc(h.id)])).watch();
