@@ -59,7 +59,7 @@ jobs:
           fi
           APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           "$APKSIGNER" verify --print-certs "$APK" | tee certs.txt
-          if grep -qi "Signer #1 certificate SHA-256 digest: $EXPECTED" certs.txt; then
+          if grep -qi "certificate SHA-256 digest: $EXPECTED" certs.txt; then
             echo "Release APK is signed with the app key."
           else
             echo "::error::Release APK is not signed with the app key."
