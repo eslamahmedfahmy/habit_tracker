@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../data/database.dart';
 import '../data/providers.dart';
 import '../data/stats.dart';
+import '../theme.dart';
 import 'habit_form.dart';
 import 'reminders_sheet.dart';
 
@@ -103,7 +104,7 @@ class _ProgressRing extends StatelessWidget {
             child: CircularProgressIndicator(
               value: v,
               strokeWidth: 7,
-              backgroundColor: Colors.indigo.shade50,
+              backgroundColor: Theme.of(context).colorScheme.ringTrack,
             ),
           ),
           Text(
@@ -150,7 +151,9 @@ class _WeekStrip extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: d == selected ? Colors.indigo : Colors.white,
+                    color: d == selected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).cardSurface,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
@@ -161,8 +164,9 @@ class _WeekStrip extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           color: d == selected
-                              ? Colors.white70
-                              : Colors.black54,
+                              ? Theme.of(context).colorScheme.onPrimary
+                                    .withValues(alpha: 0.75)
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                       Text(
@@ -170,7 +174,9 @@ class _WeekStrip extends StatelessWidget {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: d == selected ? Colors.white : Colors.black87,
+                          color: d == selected
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -215,7 +221,9 @@ class _Dot extends StatelessWidget {
       size: 12,
       color: all
           ? Colors.greenAccent.shade400
-          : (selected ? Colors.white54 : Colors.black26),
+          : selected
+          ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.6)
+          : Theme.of(context).colorScheme.outlineVariant,
     );
   }
 }
@@ -236,8 +244,6 @@ class _HabitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Color(habit.colorValue);
     return Card(
-      elevation: 0,
-      color: Colors.white,
       margin: const EdgeInsets.symmetric(vertical: 5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
@@ -252,7 +258,9 @@ class _HabitTile extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.w600,
             decoration: checked ? TextDecoration.lineThrough : null,
-            color: checked ? Colors.black45 : null,
+            color: checked
+                ? Theme.of(context).colorScheme.onSurfaceVariant
+                : null,
           ),
         ),
         subtitle: Row(
@@ -260,7 +268,9 @@ class _HabitTile extends StatelessWidget {
             Icon(
               Icons.local_fire_department,
               size: 16,
-              color: streak > 0 ? Colors.orange : Colors.black26,
+              color: streak > 0
+                  ? Colors.orange
+                  : Theme.of(context).colorScheme.outlineVariant,
             ),
             const SizedBox(width: 4),
             Text(streak == 1 ? '1 day streak' : '$streak day streak'),
@@ -292,7 +302,11 @@ class _Empty extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.spa_outlined, size: 56, color: Colors.black26),
+          Icon(
+            Icons.spa_outlined,
+            size: 56,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
           const SizedBox(height: 12),
           Text(
             hasHabits ? 'No habits existed on this day' : 'No habits yet',

@@ -49,10 +49,15 @@ class HabitsScreen extends ConsumerWidget {
                           padding: const EdgeInsets.only(right: 20),
                           margin: const EdgeInsets.symmetric(vertical: 5),
                           decoration: BoxDecoration(
-                            color: Colors.red.shade400,
+                            color: Theme.of(context).colorScheme.errorContainer,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: const Icon(Icons.delete, color: Colors.white),
+                          child: Icon(
+                            Icons.delete,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onErrorContainer,
+                          ),
                         ),
                         confirmDismiss: (_) async =>
                             await showDialog<bool>(
@@ -80,8 +85,6 @@ class HabitsScreen extends ConsumerWidget {
                           ref.read(remindersProvider).cancel(h.id);
                         },
                         child: Card(
-                          elevation: 0,
-                          color: Colors.white,
                           margin: const EdgeInsets.symmetric(vertical: 5),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),

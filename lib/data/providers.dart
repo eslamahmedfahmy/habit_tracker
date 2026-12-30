@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import '../notifications.dart';
 import 'database.dart';
@@ -89,3 +90,37 @@ Future<void> rescheduleReminders(Reminders reminders, AppDatabase db) async {
         ),
   ]);
 }
+
+/// Where the chosen theme is kept between launches.
+const themeModeKey = 'themeMode';
+
+/// The theme the user picked. Starts on system and adopts the saved choice as
+/// soon as the database answers.
+class ThemeModeController extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() {
+    _load();
+    return ThemeMode.system;
+  }
+
+  Future<void> _load() async {
+    final saved = await ref.read(databaseProvider).setting(themeModeKey);
+    final mode = switch (saved) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      'system' => ThemeMode.system,
+      _ => null,
+    };
+    if (mode != null && mode != state) state = mode;
+  }
+
+  Future<void> select(ThemeMode mode) async {
+    if (mode == state) return;
+    state = mode;
+    await ref.read(databaseProvider).setSetting(themeModeKey, mode.name);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
+  ThemeModeController.new,
+);
