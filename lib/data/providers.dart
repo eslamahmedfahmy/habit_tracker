@@ -54,3 +54,38 @@ final nowProvider = Provider<DateTime>((ref) {
 });
 
 final remindersProvider = Provider<Reminders>((ref) => NoopReminders());
+
+/// Habits that have a daily reminder, in the shape the reminder layer wants.
+final habitRemindersProvider = Provider<List<HabitReminder>>((ref) {
+  final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
+  return [
+    for (final h in habits)
+      if (h.reminderMinutes != null)
+        HabitReminder(
+          habitId: h.id,
+          title: h.name,
+          minutes: h.reminderMinutes!,
+        ),
+  ];
+});
+
+/// What the phone currently allows. Re-read whenever a permission changes.
+final reminderStatusProvider = FutureProvider<ReminderStatus>(
+  (ref) => ref.watch(remindersProvider).status(),
+);
+
+/// Re-schedules every reminder that should exist. Runs on launch and after the
+/// user changes a permission, so a reminder that was dropped starts working
+/// again without editing the habit.
+Future<void> rescheduleReminders(Reminders reminders, AppDatabase db) async {
+  final habits = await db.allHabits();
+  await reminders.syncAll([
+    for (final h in habits)
+      if (h.reminderMinutes != null)
+        HabitReminder(
+          habitId: h.id,
+          title: h.name,
+          minutes: h.reminderMinutes!,
+        ),
+  ]);
+}

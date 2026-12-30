@@ -43,6 +43,7 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
   intl: ^0.20.3
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:

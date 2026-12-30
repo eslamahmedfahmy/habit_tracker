@@ -94,13 +94,14 @@ class _HabitFormState extends State<HabitForm> {
       );
     }
     if (_reminder != null) {
-      final granted = await reminders.requestPermission();
+      final status = await reminders.requestPermission();
       await reminders.schedule(id, name, _reminder!);
-      if (!granted) {
+      ref.invalidate(reminderStatusProvider);
+      if (!status.canRemind) {
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
-              'Habit saved, but notifications are off, so the reminder will not show. Turn them on in system settings.',
+              'Habit saved, but notifications are off, so the reminder will not show. Tap Fix on the Today screen.',
             ),
           ),
         );

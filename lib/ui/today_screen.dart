@@ -6,6 +6,7 @@ import '../data/database.dart';
 import '../data/providers.dart';
 import '../data/stats.dart';
 import 'habit_form.dart';
+import 'reminders_sheet.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -52,6 +53,7 @@ class TodayScreen extends ConsumerWidget {
             ],
           ),
         ),
+        const ReminderWarning(),
         _WeekStrip(
           selected: selected,
           today: today,

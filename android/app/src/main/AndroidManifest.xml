@@ -1,6 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Android 12+: without this the OS may delay a reminder. The app asks for
+         it at the point a reminder is set, and falls back to inexact alarms
+         when it is refused. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Only used to offer the battery-optimisation exemption from the
+         Reminders screen on phones that delay alarms. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <application
         android:label="Habitly"
         android:name="${applicationName}"

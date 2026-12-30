@@ -16,6 +16,10 @@ Future<void> main() async {
   if (const bool.fromEnvironment('SEED_DEMO')) {
     await seedDemoData(container.read(databaseProvider), DateTime.now());
   }
+  // Put every reminder back on the schedule. Covers the cases the app cannot
+  // see happen: a permission granted after the habit was saved, an app update,
+  // or a reminder the phone dropped.
+  await rescheduleReminders(reminders, container.read(databaseProvider));
   runApp(
     UncontrolledProviderScope(container: container, child: const HabitApp()),
   );
