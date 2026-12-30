@@ -53,6 +53,8 @@ class AppDatabase extends _$AppDatabase {
 
   Future<int> addHabit(HabitsCompanion h) => into(habits).insert(h);
 
+  Future<List<Habit>> allHabits() => select(habits).get();
+
   Future<void> updateHabit(Habit h) => update(habits).replace(h);
 
   Future<void> deleteHabit(int id) =>

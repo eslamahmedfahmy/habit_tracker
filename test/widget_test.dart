@@ -1,44 +1,19 @@
-import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:material_ui/material_ui.dart';
-import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/data/database.dart';
-import 'package:habit_tracker/data/providers.dart';
-import 'package:habit_tracker/main.dart';
 import 'package:habit_tracker/notifications.dart';
 
-class _FakeReminders extends NoopReminders {
-  final scheduled = <int, int>{};
-  bool granted = true;
-  @override
-  Future<bool> requestPermission() async => granted;
-  @override
-  Future<void> schedule(int id, String title, int minutes) async =>
-      scheduled[id] = minutes;
-}
+import 'support/app.dart';
 
 void main() {
   late AppDatabase db;
-  late _FakeReminders reminders;
+  late FakeReminders reminders;
 
-  Widget app() => ProviderScope(
-    overrides: [
-      databaseProvider.overrideWithValue(db),
-      remindersProvider.overrideWithValue(reminders),
-      nowProvider.overrideWithValue(DateTime(2026, 11, 29, 10)),
-    ],
-    child: const HabitApp(),
-  );
+  Widget app() => testApp(db: db, reminders: reminders);
 
   setUp(() {
-    db = AppDatabase(
-      DatabaseConnection(
-        NativeDatabase.memory(),
-        closeStreamsSynchronously: true,
-      ),
-    );
-    reminders = _FakeReminders();
+    db = memoryDatabase();
+    reminders = FakeReminders();
   });
   tearDown(() async {
     await db.close();
@@ -68,18 +43,12 @@ void main() {
     expect(find.text('1 day streak'), findsOneWidget);
   });
 
-  testWidgets('selected day follows the app clock, not the device clock',
-      (tester) async {
+  testWidgets('selected day follows the app clock, not the device clock', (
+    tester,
+  ) async {
     addTearDown(() => unmount(tester));
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-          remindersProvider.overrideWithValue(reminders),
-          nowProvider.overrideWithValue(DateTime(2031, 3, 4, 10)),
-        ],
-        child: const HabitApp(),
-      ),
+      testApp(db: db, reminders: reminders, now: DateTime(2031, 3, 4, 10)),
     );
     await settle(tester);
     expect(find.text('March 4, 2031'), findsOneWidget);
@@ -124,7 +93,11 @@ void main() {
     tester,
   ) async {
     addTearDown(() => unmount(tester));
-    reminders.granted = false;
+    reminders.current = const ReminderStatus(
+      notificationsAllowed: false,
+      exactAlarmsAllowed: true,
+      batteryOptimizationsIgnored: true,
+    );
     await db.addHabit(
       HabitsCompanion.insert(name: 'Read', colorValue: 0xFF3F51B5),
     );
@@ -143,20 +116,4 @@ void main() {
     expect(find.textContaining('notifications are off'), findsOneWidget);
     expect(reminders.scheduled.values.single, 9 * 60);
   });
-}
-
-/// Drift streams resolve on the real event loop, so give it a moment between
-/// frames instead of using pumpAndSettle.
-Future<void> settle(WidgetTester tester) async {
-  for (var i = 0; i < 4; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
-    await tester.pump(const Duration(milliseconds: 400));
-  }
-}
-
-Future<void> unmount(WidgetTester tester) async {
-  await tester.pumpWidget(const SizedBox());
-  await settle(tester);
 }
