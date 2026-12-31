@@ -10,6 +10,15 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
     final scheme = Theme.of(context).colorScheme;
+    // While Habitly follows the phone the switch shows what the phone is
+    // doing, so it never sits in a position the screen contradicts. Flipping
+    // it is a choice, and from then on it holds whatever the phone does.
+    final dark = switch (mode) {
+      ThemeMode.dark => true,
+      ThemeMode.light => false,
+      ThemeMode.system =>
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark,
+    };
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
       children: [
@@ -27,52 +36,32 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.brightness_6_outlined, color: scheme.primary),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Theme',
-                        style: Theme.of(context).textTheme.titleSmall,
+                MergeSemantics(
+                  child: Row(
+                    children: [
+                      Icon(Icons.brightness_6_outlined, color: scheme.primary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Dark mode',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<ThemeMode>(
-                    key: const Key('theme-mode'),
-                    segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text('System'),
-                        icon: Icon(Icons.phone_android),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text('Light'),
-                        icon: Icon(Icons.light_mode_outlined),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text('Dark'),
-                        icon: Icon(Icons.dark_mode_outlined),
+                      Switch(
+                        key: const Key('dark-mode-switch'),
+                        value: dark,
+                        onChanged: (value) => ref
+                            .read(themeModeProvider.notifier)
+                            .select(value ? ThemeMode.dark : ThemeMode.light),
                       ),
                     ],
-                    selected: {mode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (selection) => ref
-                        .read(themeModeProvider.notifier)
-                        .select(selection.first),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 4),
                 Text(
                   mode == ThemeMode.system
-                      ? 'Following your phone. Switch it here to keep Habitly '
-                            'light or dark whatever the phone does.'
+                      ? 'Following your phone right now. Flip the switch to '
+                            'keep Habitly dark or light whatever the phone does.'
                       : mode == ThemeMode.dark
                       ? 'Habitly stays dark, whatever your phone does.'
                       : 'Habitly stays light, whatever your phone does.',
