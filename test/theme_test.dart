@@ -13,6 +13,9 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'support/app.dart';
 
 void main() {
+  Switch darkSwitch(WidgetTester tester) =>
+      tester.widget<Switch>(find.byKey(const Key('dark-mode-switch')));
+
   group('theme mode', () {
     late AppDatabase db;
     late FakeReminders reminders;
@@ -31,7 +34,7 @@ void main() {
       expect(app.themeMode, ThemeMode.system);
     });
 
-    testWidgets('picking dark switches the app and saves the choice', (
+    testWidgets('the switch turns dark on and saves the choice', (
       tester,
     ) async {
       addTearDown(() => unmount(tester));
@@ -40,14 +43,55 @@ void main() {
 
       await tester.tap(find.text('Settings'));
       await settle(tester);
-      await tester.tap(find.text('Dark'));
+      expect(darkSwitch(tester).value, isFalse);
+      await tester.tap(find.byKey(const Key('dark-mode-switch')));
       await settle(tester);
 
       expect(
         tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
         ThemeMode.dark,
       );
+      expect(darkSwitch(tester).value, isTrue);
       expect(await tester.runAsync(() => db.setting(themeModeKey)), 'dark');
+    });
+
+    testWidgets('the switch turns dark back off', (tester) async {
+      addTearDown(() => unmount(tester));
+      await tester.runAsync(() => db.setSetting(themeModeKey, 'dark'));
+      await tester.pumpWidget(testApp(db: db, reminders: reminders));
+      await settle(tester);
+
+      await tester.tap(find.text('Settings'));
+      await settle(tester);
+      expect(darkSwitch(tester).value, isTrue);
+      await tester.tap(find.byKey(const Key('dark-mode-switch')));
+      await settle(tester);
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.light,
+      );
+      expect(darkSwitch(tester).value, isFalse);
+      expect(await tester.runAsync(() => db.setting(themeModeKey)), 'light');
+    });
+
+    testWidgets('following the phone, the switch shows what the phone does', (
+      tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(() => unmount(tester));
+      await tester.pumpWidget(testApp(db: db, reminders: reminders));
+      await settle(tester);
+
+      await tester.tap(find.text('Settings'));
+      await settle(tester);
+
+      expect(darkSwitch(tester).value, isTrue);
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.system,
+      );
     });
 
     testWidgets('a saved choice is picked up on the next launch', (

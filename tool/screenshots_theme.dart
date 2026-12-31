@@ -78,7 +78,7 @@ void main() {
       matchesGoldenFile('screenshots/theme_settings_light.png'),
     );
 
-    await tester.tap(find.text('Dark'));
+    await tester.tap(find.byKey(const Key('dark-mode-switch')));
     await _settle(tester);
     await expectLater(
       find.byType(MaterialApp),
